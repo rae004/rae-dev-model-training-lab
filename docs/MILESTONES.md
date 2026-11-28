@@ -94,7 +94,7 @@ and ADR-030 (evaluation) pivoted the target.
 categories/patterns the fine-tune must fix, and what example-diff shapes the
 dataset must contain. ADR-023 is the recipe; this milestone is the pre-work
 that makes it executable.
-**Done means:** `docs/weakness-profile.md` committed, listing: (i) categories
+**Done means:** `docs/evals/weakness-profile.md` committed, listing: (i) categories
 where baseline recall was 0 and whether each miss was miscategorization or
 silence, (ii) the three false-negative verdicts from M8 with the shape of
 each miss, (iii) a prioritized target list the ADR-023 pipeline will search

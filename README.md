@@ -135,12 +135,14 @@ it are in the architecture doc.
   5060 Ti. Superseded on the hardware front by ADR-027 (now a 7900
   XTX / Vulkan), but kept for the still-good non-GPU-specific bits
   (SSH bootstrap, BIOS prep, auto-suspend disable).
-- [`docs/tokenizer-comparison.md`](docs/tokenizer-comparison.md) — char vs. BPE
+- [`docs/evals/tokenizer-comparison.md`](docs/evals/tokenizer-comparison.md) — char vs. BPE
   compression measured on the Phase 1 corpus (the M5 lesson).
 - [`docs/results.md`](docs/results.md) — reverse-chronological training results.
   All Phase 1 runs are here (char-level CPU/CUDA, baby-GPT BPE, M8 baseline).
-- [`docs/baseline-eval.md`](docs/baseline-eval.md) — the M8 score that any
+- [`docs/evals/baseline-eval.md`](docs/evals/baseline-eval.md) — the M8 score that any
   Phase 2 candidate must beat (raw harness output).
+- [`docs/phase2-retrospective.md`](docs/phase2-retrospective.md) — Phase 2
+  close-out: the fine-tune's two runs, the unmet gates, costs, lessons.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — design decisions log (ADRs).
 - [`CLAUDE.md`](CLAUDE.md) — operational guide for coding agents; implementation
   is agent-assisted with human review of every diff.
