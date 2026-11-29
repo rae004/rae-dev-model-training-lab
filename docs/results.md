@@ -44,6 +44,39 @@ representative sample — the M4 "done means" contract from
 
 ## Runs
 
+### 2026-11-29 — M18: run5 — first 14B training run, clean and cheap (closes #104)
+
+The ADR-032 run: `Qwen/Qwen2.5-Coder-14B-Instruct` student on the
+context-bearing `m17-run5` dataset (1,183 pairs; all 227 chat records
+carry `SOURCE MATERIAL:` above the question). Hands-off end to end —
+pod self-stopped (3-for-3 since #87). Artifacts:
+`rae004/qlora-run5` (adapter + `trainer_state.json` +
+8.99 GB `qlora-run5-q4_k_m.gguf`).
+
+- **Commit:** main `7918417` (image `run-20261129-7918417`)
+- **Config:** `configs/qlora_14b.toml`, seed 20261126; 1,183 pairs →
+  1,065 train / 118 eval, 102 optimizer steps (per-device 2 ×
+  grad-accum 16 = the same effective batch 32 as every 7B run)
+- **GPU:** RunPod A100 80 GB **SXM** (PCIe was out of capacity),
+  150 GB container disk per the M18 preflight
+- **Wall time:** 4,694 s train (~78 min, ~46 s/step) — the SXM beat
+  the ~100 min estimate; well inside the 4 h cap
+- **Cost:** **$1.72** ($1.70 GPU + $0.02 storage, 2026-11-29 UTC
+  day so far) — *under half* the $5–6 estimate: the SXM's speed more
+  than paid its premium. A late posting may nudge this up (M13
+  precedent: +$0.33 after the CSV pull); re-check at Phase 3
+  close-out (#110).
+- **Training curve** (`trainer_state.json`): eval_loss 0.3462 →
+  0.3221 → 0.3195, token acc 0.9120, train loss 0.786 → 0.300.
+  Lowest eval_loss of any run — and per the standing lesson, that
+  predicts nothing we promote on. The gates are M19's battery vs
+  stock-14b and the owner chat review with context-supplying prompts
+  (the ADR-032 hypothesis test).
+
+**Next:** deploy `rae-agent-candidate:run5` on workhorse (Modelfile
+cloned from `qwen2.5-coder:14b`, not `:latest`) and run the ADR-030
+battery against the stock-14b bar (#105–#108).
+
 ### 2026-11-29 — M16 stock-14b baseline: GO for the 14B student (closes #100)
 
 Phase 3's $0 measurement before any training dollar: the full ADR-030
