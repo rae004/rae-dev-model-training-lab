@@ -50,6 +50,15 @@ def test_chat_record_has_no_system_message() -> None:
     assert [m["role"] for m in record["messages"]] == ["user", "assistant"]
 
 
+def test_chat_record_carries_context_in_the_user_turn() -> None:
+    # ADR-032: train must match serve — the question rides with its source.
+    record = chat_record("What does add do?", "Adds.", {"repo": "r1"}, context="def add(): ...")
+    user = record["messages"][0]["content"]
+    assert "SOURCE MATERIAL:\ndef add(): ..." in user
+    assert "QUESTION: What does add do?" in user
+    assert [m["role"] for m in record["messages"]] == ["user", "assistant"]
+
+
 def test_valid_records_pass_gates() -> None:
     records = [
         _transform(),

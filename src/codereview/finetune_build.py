@@ -102,10 +102,10 @@ def build_dataset(
     grounding = grounding or Grounding()
 
     # -- mutation transforms (no teacher involved) --
-    # ADR-031 dropped run3's //2 cap (mined pairs reserved half the slice):
-    # philosophy rules now take what their minimums need and mined pairs
-    # fill the remainder.
-    mutation_budget = min(len(RULES) * min_per_rule, counts["transform"])
+    # Mined pairs keep half the slice. ADR-031 lifted this //2 cap to
+    # concentrate philosophy pairs; run3 falsified that lever, so ADR-032
+    # restores the run2 composition.
+    mutation_budget = min(len(RULES) * min_per_rule, counts["transform"] // 2)
     records += _mutation_pairs(sources, rng, mutation_budget)
 
     # -- commit-mined transforms (teacher writes the spec only) --
@@ -180,7 +180,9 @@ def build_dataset(
         answer = teacher.complete(
             system=answer_system, user=build_chat_answer_prompt(context, question), max_tokens=400
         ).strip()
-        records.append(chat_record(question, answer, {"repo": repo, "path": rel}))
+        # ADR-032: the record's user turn carries the same context the
+        # teacher answered from, so train matches serve.
+        records.append(chat_record(question, answer, {"repo": repo, "path": rel}, context=context))
 
     # -- gates, dedupe, report --
     gated = [

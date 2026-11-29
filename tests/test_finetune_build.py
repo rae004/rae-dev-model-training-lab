@@ -110,6 +110,16 @@ def test_chat_pairs_come_only_from_owner_repos() -> None:
     assert chat_repos == {"repo-a"}
 
 
+def test_chat_pairs_carry_their_context() -> None:
+    # ADR-032: the user turn holds the same source material the teacher saw.
+    records, _ = build_dataset(_mined(), _sources(), StubTeacher(), CONFIG)
+    chats = [r for r in records if r["shape"] == "chat"]
+    assert chats
+    for r in chats:
+        assert r["messages"][0]["content"].startswith("SOURCE MATERIAL:\n")
+        assert "QUESTION:" in r["messages"][0]["content"]
+
+
 def test_mutation_pairs_never_repeat_a_rule_file_combo() -> None:
     files = [
         (f"mod_{i}.py", PY_SAMPLE.replace("compute_total", f"compute_total_{i}")) for i in range(20)
