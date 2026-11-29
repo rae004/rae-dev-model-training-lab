@@ -1,0 +1,46 @@
+# QLoRA Phase 3 run config (ADR-032: 14B student, m17-run5 dataset).
+# Hyperparameters carry over from ADR-025 unchanged — rank, LR, schedule,
+# epochs, sequence length, and the effective batch of 32. CLAUDE.md rule 6:
+# this config + the seed + the image tag regenerate the run.
+
+[run]
+base_model = "Qwen/Qwen2.5-Coder-14B-Instruct"  # ADR-032 (supersedes ADR-022's 7B)
+dataset_repo = "rae004/qlora-dataset-m17-run5"  # ADR-032 composition, 1,183 pairs
+seed = 20261126
+
+[lora]
+rank = 16
+alpha = 32
+# ADR-025 is silent on dropout; 0.05 is the common QLoRA default —
+# config-visible, never silently changed (CLAUDE.md rule 5).
+dropout = 0.05
+target_modules = [
+    "q_proj", "k_proj", "v_proj", "o_proj",   # attention
+    "gate_proj", "up_proj", "down_proj",      # MLP
+]
+
+[quant]
+load_in_4bit = true
+quant_type = "nf4"
+double_quant = true
+compute_dtype = "bfloat16"
+
+[train]
+learning_rate = 2e-4
+lr_scheduler = "cosine"
+warmup_ratio = 0.03
+epochs = 3
+# ADR-025 pins the EFFECTIVE batch (32); the per-device/accum split is a
+# hardware fit, not a hyperparameter. 14B activations at seq 8192 roughly
+# double the 7B's, so halve per-device and double accum: same 32, same
+# optimizer-step count, comfortable A100-80GB headroom.
+per_device_batch = 2
+grad_accum = 16
+sequence_length = 8192  # ADR-029 amendment (was 4096 in ADR-025)
+optimizer = "paged_adamw_32bit"
+holdout_fraction = 0.10 # eval slice, split before training; training-time
+                        # signal only — the authoritative eval is ADR-030
+
+[output]
+hf_repo_prefix = "rae004/qlora"  # artifacts land in rae004/qlora-<run-tag>
+gguf_quant = "Q4_K_M"            # matches the stock serving quant on workhorse

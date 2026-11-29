@@ -82,4 +82,7 @@ WORKDIR /workspace/repo
 # via RunPod's injected pod-scoped RUNPOD_API_KEY when done — RunPod
 # restarts the container on any exit, so plain exit 0 would loop
 # (ADR-026 assumed otherwise; same intent, working implementation).
-CMD ["python", "docker/qlora-runpod/train_qlora.py", "--config", "configs/qlora_baseline.toml"]
+# ADR-032: Phase 3 trains the 14B student by default; override the
+# command with --config configs/qlora_baseline.toml to reproduce a
+# Phase 2 (7B) run from the same image.
+CMD ["python", "docker/qlora-runpod/train_qlora.py", "--config", "configs/qlora_14b.toml"]
