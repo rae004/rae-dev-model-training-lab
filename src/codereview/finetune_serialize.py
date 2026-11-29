@@ -13,7 +13,12 @@ Train-time formatting matches serve-time formatting (ADR-029):
 - review pairs use the M7 serving prompt (imported from review.py).
 - chat pairs carry NO system message on purpose: rae-local-chat does not
   send one, so the concise owner voice must be baked into the weights,
-  not gated behind a prompt that serving never provides.
+  not gated behind a prompt that serving never provides. Since ADR-032
+  the user turn carries the source material above the question (the
+  teacher's own answer-prompt shape): Phase 2 proved a student trained
+  on bare questions can't learn facts it never saw — it learned to
+  answer confidently without them. Serve time must supply context the
+  same way.
 """
 
 from __future__ import annotations
@@ -22,6 +27,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from codereview.finetune_teacher import build_chat_answer_prompt
 from codereview.review import SYSTEM_PROMPT as REVIEW_SYSTEM_PROMPT
 
 # Copied verbatim from rae-local-agent transform.py (its SYSTEM_PROMPT).
@@ -80,11 +86,14 @@ def review_record(diff: str, review_json: str, meta: dict[str, Any]) -> dict[str
     }
 
 
-def chat_record(question: str, answer: str, meta: dict[str, Any]) -> dict[str, Any]:
+def chat_record(
+    question: str, answer: str, meta: dict[str, Any], context: str = ""
+) -> dict[str, Any]:
+    user = build_chat_answer_prompt(context, question) if context else question
     return {
         "shape": "chat",
         "messages": [
-            {"role": "user", "content": question},
+            {"role": "user", "content": user},
             {"role": "assistant", "content": answer},
         ],
         "meta": meta,

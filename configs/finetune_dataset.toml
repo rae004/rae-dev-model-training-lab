@@ -37,9 +37,9 @@ temperature = 0.2
 # into a real file; the pristine original is the ground-truth output. Every
 # ADR-028 philosophy anchor has a rule and a minimum pair count the
 # composition report must prove.
-# 30 -> 100 per ADR-031: the run3 mix left philosophy rules at ~13% of the
-# dataset while the M14 transform gate failed on exactly those rules.
-min_pairs_per_rule = 100
+# 100 -> 30 per ADR-032: run3 falsified ADR-031's concentration (identical
+# transform failures, review regressed); back to the run2 composition.
+min_pairs_per_rule = 30
 
 # Report-gate overrides only — sampling still budgets on the default, so an
 # override never changes which pairs a seed generates (ADR-029 allows
