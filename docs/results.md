@@ -44,6 +44,51 @@ representative sample — the M4 "done means" contract from
 
 ## Runs
 
+### 2026-11-29 — M19 verdict: run5 vs stock-14b — no gate beaten; ADR-032 hypothesis falsified (closes #108)
+
+The full ADR-030 battery plus owner chat review for
+`rae-agent-candidate:run5`, judged against its own stock base
+(`qwen2.5-coder:14b`, the M16 bar). Reports:
+`docs/evals/candidate-run5-{transform-eval,review-eval,tool-smoke}.md`.
+
+**Four-gate table (bar = stock-14b):**
+
+| gate | bar (stock-14b) | run5 | verdict |
+| --- | ---:| ---:| :---:|
+| transform | 20/22 | 20/22 (same two failures) | **fail** (must beat, tied) |
+| review strict F1 / verdict acc | 0.652 / 0.909 | 0.652 / 0.909 | pass (not regressed) |
+| tool-smoke | 10/10 | 10/10 | pass |
+| chat (owner review, #107) | — | stock register, no repo knowledge | **fail** |
+
+- **The battery is byte-identical to stock's except one cell**
+  (`cryptic-names`: 0 findings instead of 1). A temp-0 A/B confirmed
+  it: run5's answer to a trained-format `SOURCE MATERIAL:` prompt is
+  token-identical to stock-14b's; only a closed-book prompt's trailing
+  boilerplate diverges at all.
+- **Nothing malfunctioned.** Adapter trained with normal signal
+  (L2 47.5 over 672 tensors vs run2/run3's ~36 over 392,
+  proportionally equal), the merge is provably in the GGUF (the
+  temp-0 divergence), the dataset was built to spec (227/227
+  context-bearing chat pairs).
+- **Why it no-opped: stock-14b already does everything the dataset
+  teaches.** The 7B had a gap to close (run2 moved review F1
+  0.273 → 0.455); the 14B starts at 0.652/0.909 — at the quality
+  ceiling of a teacher-built dataset. Training loss fell (0.79 → 0.30)
+  by learning a surface the model already had; the merged delta
+  rounds away under q4 + greedy decoding.
+- **The hypothesis's premise was false.** ADR-032 predicted run5
+  answers grounded *where stock-14b answers generically* when context
+  is provided — but stock-14b with `SOURCE MATERIAL:` in the prompt
+  already answers grounded. Context-at-serve-time is in-context
+  learning: it works today, for free, no fine-tune required.
+
+**ADR-032 failure clause fires: the fine-tune path is exhausted at
+this data scale.** Serving default is stock-14b with callers
+supplying context. run5 (`rae004/qlora-run5`) is the Phase 3
+artifact of record, unpromoted. Next lever, per the Phase 2
+retrospective's unpulled list: more and harder data — not another
+run on this corpus.
+
 ### 2026-11-29 — M18: run5 — first 14B training run, clean and cheap (closes #104)
 
 The ADR-032 run: `Qwen/Qwen2.5-Coder-14B-Instruct` student on the
