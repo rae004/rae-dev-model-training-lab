@@ -179,3 +179,73 @@ Ollama on workhorse, README reflects the new default, retrospective note +
 superseded-clause amendment ADR merged; or (ii) a second iteration shipped
 with a one-paragraph delta ADR explaining the change and both run outcomes
 recorded in `docs/results.md`.
+
+# Phase 3 Milestones
+
+A second fine-tune attempt, decided after the Phase 2 close-out
+(`docs/phase2-retrospective.md`). The bet, in the owner's words: gains
+from a fine-tune compound better long-term than a serve-time RAG tool
+bolted onto chat. Phase 3 starts from retrospective lessons 3 and 5 —
+the bottlenecks are pair *shape* and train/serve context mismatch, not
+pair count — and spends $0 on measurement before it spends ~$5/run on
+training. Same working pattern as Phase 2: milestones here, one GitHub
+issue per task, branch-per-milestone, every diff human-reviewed, every
+claim recorded in `docs/results.md`.
+
+## M16 — Stock-14b baseline (go/no-go for the student-size lever)
+**Goal:** Measure the headroom before betting on a bigger student. Pull
+`qwen2.5-coder:14b` on workhorse, confirm interactive serving speed is
+acceptable on the 7900 XTX (Vulkan), and run the full ADR-030 battery:
+transform harness, review harness, tool-smoke. Costs nothing but time.
+Context: stock-7b scores 17/22 transform; stock-32b scores 20/22; the
+14b number is the missing data point between them.
+**Done means:** three stock-14b reports in `docs/evals/`; a
+`docs/results.md` entry with the 7b/14b/32b transform comparison side by
+side; an explicit go/no-go recorded — 14B becomes the Phase 3 student
+only if stock-14b clearly outscores stock-7b on transform (≥19/22) and
+serves acceptably; otherwise Phase 3 stays on 7B and the dataset lever
+carries the whole bet.
+
+## M17 — Phase 3 decision ADR + dataset v3
+**Goal:** The ADR (owner-approved before any build): student size per
+M16's numbers, plus **exactly one dataset change stated as a falsifiable
+hypothesis** — the leading candidate is context-at-train-time chat/review
+pairs (retrospective lesson 5: the student trained on bare questions it
+can never answer from weights alone). ADR-031's bundling-attribution
+lesson applies: one lever, cleanly attributable. Then build dataset v3
+with the proven pipeline, tag `m17-run5`.
+**Done means:** ADR merged first; dataset built with composition report
+committed; uploaded to a private HF dataset repo; provenance recorded;
+the config's `dataset_repo` NOT switched yet (that's M18's preflight).
+
+## M18 — Phase 3 training run
+**Goal:** The proven M13 pipeline, re-run: training config in `configs/`
+(new file if the student changed), image rebuilt from main, RunPod
+rental (A100 80GB PCIe preferred, 4h cap), artifacts + `trainer_state.json`
+to HF, pod self-stops. Preflight checklist updated for any student-size
+deltas (VRAM headroom, quantize time, GGUF size).
+**Done means:** mirrors M13 literally — artifacts on HF before exit,
+self-stop confirmed, `docs/results.md` entry tying run tag to base +
+dataset + config + commit, actual cost recorded from the billing CSV.
+
+## M19 — Serve the candidate + full battery vs its own base
+**Goal:** Mirror M14 with the gates re-anchored: every comparison is
+against the candidate's *own* stock base (14b if M16 said go, else 7b).
+Deploy via the SETUP.md Modelfile-clone pattern; run transform, review,
+tool-smoke; owner chat review last.
+**Done means:** a `docs/results.md` entry states each ADR-030 gate
+pass/fail against the correct base: transform beats stock, review not
+regressed, tool-calling ≥ 0.9 and not degraded, chat owner-reviewed.
+
+## M20 — Promote, iterate once, or close — close-out unconditional
+**Goal:** If all gates pass: `rae-agent:v1` tagged on workhorse, README
+updated, promotion recorded. If a gate fails: one targeted change with a
+delta ADR, re-run M18–M19 once, record both runs. **Either way** the
+phase ends with a close-out: retrospective addendum, HF debris deleted,
+final costs totaled — the close-out is not conditional on success
+(lesson from #70's "if gates pass" wording, which left the failure path
+unwritten).
+**Done means:** (i) promotion shipped and recorded, or (ii) second
+iteration recorded with its delta ADR — and in both cases the
+retrospective addendum + cleanup + cost totals are merged and every
+Phase 3 issue is closed with its trail.
