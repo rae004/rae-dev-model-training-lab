@@ -1,7 +1,7 @@
 # ADR-016 step-2 spec: small-BPE baby-GPT — the headline Phase 1 run.
 #
 # ~10 M params with BPE-encoded input (vocab 4096 per the M5 measurement
-# in docs/tokenizer-comparison.md; sweet-spot compression vs. embedding-
+# in docs/evals/tokenizer-comparison.md; sweet-spot compression vs. embedding-
 # table cost). Trained on the pruned corpus from PR #13/#14, post-corpus-
 # excludes. Lands on workhorse with --device cuda per ADR-021.
 

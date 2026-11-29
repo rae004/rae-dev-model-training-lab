@@ -50,8 +50,8 @@ The ADR-031 iteration arm, end to end: dataset composition v2
 (`rae004/qlora-dataset-m10-run4`, 1,180 pairs — philosophy mutation
 rules 13% → 42%, teacher grounded in `docs/rae-context/`), retrained
 with the run2 recipe otherwise unchanged, full ADR-030 battery re-run.
-Reports: `docs/candidate-run3-transform-eval.md`,
-`docs/candidate-run3-review-eval.md`, `docs/candidate-run3-tool-smoke.md`.
+Reports: `docs/evals/candidate-run3-transform-eval.md`,
+`docs/evals/candidate-run3-review-eval.md`, `docs/evals/candidate-run3-tool-smoke.md`.
 
 - **Commit:** main `ce6a8da` (image `run-20261127-ce6a8da`)
 - **Config:** `configs/qlora_baseline.toml` (only `dataset_repo`
@@ -60,7 +60,12 @@ Reports: `docs/candidate-run3-transform-eval.md`,
 - **GPU:** RunPod A100 80 GB PCIe, 28.7 s/step (run2 pace)
 - **Wall time:** 48:48 train; one clean hands-off run — pod stopped
   itself (self-stop now 2-for-2 since #87)
-- **Cost:** pending billing CSV; single clean run, ~$2 at run2's rates
+- **Cost:** **$2.07** ($2.06 GPU + $0.01 storage; billed to the
+  2026-11-28 UTC date — the run started the evening of the 27th local).
+  A late $0.33 GPU charge also posted to 11-27 after the M13 CSV pull,
+  so the M13 day finals at $8.58, not the $8.24 recorded below.
+  Phase 2's entire rented-GPU campaign (M12 smoke $1.01 + M13 day
+  $8.58 + run3 $2.07): **$11.65**.
 - **Training curve** (from the now-uploaded `trainer_state.json`):
   eval_loss 0.3660 → 0.3469 → 0.3447, token acc 0.9096, train loss
   0.3963. Marginally below run2's 0.3463 — on a *different* eval
@@ -117,8 +122,8 @@ decision belongs to #70.
 
 ADR-030's full battery against the M13 fine-tune, served on workhorse
 (Vulkan) with the stock model's exact template/parameters (weights are
-the only difference). Reports: `docs/candidate-run2-transform-eval.md`,
-`docs/candidate-run2-review-eval.md`, `docs/candidate-run2-tool-smoke.md`,
+the only difference). Reports: `docs/evals/candidate-run2-transform-eval.md`,
+`docs/evals/candidate-run2-review-eval.md`, `docs/evals/candidate-run2-tool-smoke.md`,
 owner chat verdict on #68. Seed 20261126, temperature 0 where supported.
 
 **Promotion gates (ADR-030):**
@@ -381,7 +386,7 @@ noise.**
   (`library=Vulkan description="AMD Radeon RX 7900 XTX (RADV NAVI31)"
   total="24.0 GiB" available="23.8 GiB"`)
 - **Wall time:** **24 s** for all 11 cases
-- **Full report:** `docs/baseline-eval-7900xtx-vulkan.md`
+- **Full report:** `docs/evals/baseline-eval-7900xtx-vulkan.md`
 
 #### Three-way comparison across M8 runs on this same setup
 
@@ -463,7 +468,7 @@ produces, plus surfaces something worth flagging about eval variance.
 - **Config:** `configs/review.toml` (unchanged from M8 run)
 - **Wall time:** 21 s (model already warm; original M8 run was 72 s
   including cold-load)
-- **Full report:** `docs/baseline-eval-dual.md`
+- **Full report:** `docs/evals/baseline-eval-dual.md`
 
 #### Headline numbers
 
@@ -591,7 +596,7 @@ starcoder2:7b base (2026-07-04 entry) side by side.
 - **Config:** `configs/review-starcoder2-instruct.toml`
 - **Run command:**
   ```bash
-  uv run python -m codereview eval --config configs/review-starcoder2-instruct.toml --report docs/starcoder2-instruct-baseline.md
+  uv run python -m codereview eval --config configs/review-starcoder2-instruct.toml --report docs/evals/starcoder2-instruct-baseline.md
   ```
 - **Wall time:** 1 min 45 s (slower per case than Qwen 7B despite the
   15B being on the same GPU — parameter count matters more than the
@@ -607,7 +612,7 @@ starcoder2:7b base (2026-07-04 entry) side by side.
 | Verdict accuracy | **0.727** (8/11) | 0.545 (6/11) | 0.000 (0/11) |
 | Errored cases | 0/11 | **1/11** | 11/11 |
 
-Full report: `docs/starcoder2-instruct-baseline.md`.
+Full report: `docs/evals/starcoder2-instruct-baseline.md`.
 
 **Qwen wins across the board — despite being half the parameters** (7B
 vs. 15B). More instruct compute didn't overcome different-quality
@@ -726,7 +731,7 @@ One-time cross-vendor comparison mandated by ADR-022. Ran the M8 eval
 harness against `starcoder2:7b` (BigCode/HuggingFace/ServiceNow, released
 alongside a peer-reviewed paper documenting training data provenance)
 to test whether an independent, more transparently-trained model agrees
-with the Qwen-based baseline in `docs/baseline-eval.md`.
+with the Qwen-based baseline in `docs/evals/baseline-eval.md`.
 
 **The intended comparison isn't the interesting outcome. The two
 unintended findings are.**
@@ -740,7 +745,7 @@ unintended findings are.**
   `configs/review.toml` except `backend.model`
 - **Run command:**
   ```bash
-  uv run python -m codereview eval --config configs/review-starcoder2.toml --report docs/starcoder2-baseline.md
+  uv run python -m codereview eval --config configs/review-starcoder2.toml --report docs/evals/starcoder2-baseline.md
   ```
 
 #### Headline numbers
@@ -752,7 +757,7 @@ unintended findings are.**
 | Macro F1 | 0.000 | 0.273 |
 | Verdict accuracy | 0.000 (0/11) | 0.727 (8/11) |
 
-Full report: `docs/starcoder2-baseline.md`.
+Full report: `docs/evals/starcoder2-baseline.md`.
 
 #### What actually happened
 
@@ -817,7 +822,7 @@ credit for tightening the instruction-following axis specifically.
 - Ran a cross-vendor comparison on the M8 harness ✓
 - Recorded the result in `docs/results.md` alongside the Qwen
   baseline ✓ (this entry)
-- Recorded the raw harness output in `docs/starcoder2-baseline.md` ✓
+- Recorded the raw harness output in `docs/evals/starcoder2-baseline.md` ✓
 - **Not** a training target — StarCoder2 base is not viable for the
   reviewer role, and StarCoder2-Instruct is a future follow-up ✓
 - Surfaced and fixed a latent bug that would have bitten future
@@ -849,7 +854,7 @@ First scored run of the eval harness from PR #18 against the off-the-shelf
   (PR #18 / ARCHITECTURE.md §4 / ADR-017)
 - **Run command:**
   ```bash
-  uv run python -m codereview eval --config configs/review.toml --report docs/baseline-eval.md
+  uv run python -m codereview eval --config configs/review.toml --report docs/evals/baseline-eval.md
   ```
 - **Wall time:** **72 seconds for all 11 cases** (was projected at hours on
   the GTX 1050; the ADR-021 GPU swap turned this into an interactive run)
@@ -863,7 +868,7 @@ First scored run of the eval harness from PR #18 against the off-the-shelf
 | Macro F1 | **0.273** |
 | **Verdict accuracy** | **0.727 (8/11)** |
 
-Full report committed to `docs/baseline-eval.md` alongside this entry.
+Full report committed to `docs/evals/baseline-eval.md` alongside this entry.
 
 #### Two different stories
 
@@ -921,7 +926,7 @@ Both are reasonable. The data informs the choice; neither is forced.
 
 #### Per-case scoring detail
 
-(also in `docs/baseline-eval.md` verbatim)
+(also in `docs/evals/baseline-eval.md` verbatim)
 
 | case | ref | model | matched | P | R | F1 | verdict |
 | --- | ---:| ---:| ---:| ---:| ---:| ---:| :---:|

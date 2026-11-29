@@ -7,8 +7,8 @@ baseline rerun on qwen2.5-coder (post-ADR-024 impl)").
 
 Scope: no code; a sighting shot for the dataset-build pipeline (M10)
 to execute against. All claims trace back to the 11-case eval set
-(`eval/eval_set.toml`) and the paired reports (`docs/baseline-eval.md`
-single-metric, `docs/baseline-eval-dual.md` dual-metric).
+(`eval/eval_set.toml`) and the paired reports (`docs/evals/baseline-eval.md`
+single-metric, `docs/evals/baseline-eval-dual.md` dual-metric).
 
 ## Baseline numbers in one line
 

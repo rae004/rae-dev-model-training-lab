@@ -513,10 +513,10 @@ From `command` (uses the CPU venv — the review call is HTTP-only):
 cd ~/projects/rae-dev-model-training-lab
 uv run python -m codereview eval \
     --config configs/review.toml \
-    --report docs/baseline-eval.md
+    --report docs/evals/baseline-eval.md
 ```
 
-Commit `docs/baseline-eval.md`. This closes M8 and closes Phase 1.
+Commit `docs/evals/baseline-eval.md`. This closes M8 and closes Phase 1.
 
 ---
 

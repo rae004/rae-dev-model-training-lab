@@ -121,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, default=Path("configs/finetune_dataset.toml"))
     parser.add_argument("--sources", type=Path, default=Path("data/scripts/sources.toml"))
     parser.add_argument("--out", type=Path, default=Path("data/finetune"))
-    parser.add_argument("--report", type=Path, default=Path("docs/finetune-composition-report.md"))
+    parser.add_argument("--report", type=Path, default=Path("docs/evals/finetune-composition-report.md"))
     parser.add_argument("--cache", type=Path, default=Path("data/finetune_cache"))
     args = parser.parse_args(argv)
 
