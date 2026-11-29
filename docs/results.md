@@ -44,6 +44,39 @@ representative sample — the M4 "done means" contract from
 
 ## Runs
 
+### 2026-11-29 — M16 stock-14b baseline: GO for the 14B student (closes #100)
+
+Phase 3's $0 measurement before any training dollar: the full ADR-030
+battery against stock `qwen2.5-coder:14b` on workhorse (Vulkan), filling
+the gap between stock-7b (17/22 transform) and stock-32b (20/22).
+Reports: `docs/evals/stock-14b-transform-eval.md`, `-review-eval.md`,
+`-tool-smoke.md`. Seed 20261126 where supported.
+
+| surface | stock-7b | stock-14b | stock-32b | run2 (tuned 7b) |
+| --- | ---:| ---:| ---:| ---:|
+| transform | 17/22 | **20/22** | 20/22 | 17/22 |
+| review strict F1 | 0.273 | **0.652** | — | 0.455 |
+| review verdict acc | 0.727 | **0.909** | — | 0.818 |
+| tool-smoke | 10/10 | **10/10** | 10/10 | 10/10 |
+
+- **Transform 20/22 — matches stock-32b at a third the size.** Passes
+  three of the five cases stock-7b fails; the two left
+  (`decline-no-dead-code`, `anchor-backcompat-alias`) are the same two
+  the 32b fails — apparently hard, not size-starved.
+- **Review is the surprise:** strict F1 0.652 / verdict 0.909 — the
+  best numbers ever recorded on this harness, ahead of our fine-tuned
+  run2 on both metrics.
+- **Serving speed acceptable:** 11 review cases in 62 s (~5.6 s/case)
+  on the 7900 XTX; 9.0 GB q4 model in 24 GB VRAM.
+- **The uncomfortable, useful fact: stock-14b beats everything Phase 2
+  produced, for free.** This is Phase 3's gate bar now — a tuned 14B
+  must beat *these* numbers, not stock-7b's.
+
+**Go/no-go (M16 done-means): GO.** Stock-14b clears ≥19/22 with room
+and serves acceptably → **the Phase 3 student is `qwen2.5-coder:14b`**.
+The M17 decision ADR picks the one dataset lever; training cost
+roughly doubles per run (~$4–5, A100 80GB).
+
 ### 2026-11-27 — M15 iteration: run3 on dataset v2 — no gate moved (part of #71)
 
 The ADR-031 iteration arm, end to end: dataset composition v2
