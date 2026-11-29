@@ -16,13 +16,17 @@ Pushing needs a GitHub token with `write:packages`
 (`gh auth refresh -s write:packages`, then
 `gh auth token | docker login ghcr.io -u rae004 --password-stdin`).
 
-## RunPod pod spec (proven on the M12 smoke run, #63)
+## RunPod pod spec (proven on the M12 smoke run, #63; 14B deltas per ADR-032)
 
 - **Image:** the GHCR tag above (~29 GB — allow pull time).
-- **Container disk:** 80 GB. **No persistent volume** — a volume mounts
-  over `/workspace` and buries the baked-in repo.
+- **Container disk:** **150 GB for the 14B run** (was 80 GB for 7B — the
+  bf16 base download, the merged model, and the f16 GGUF are ~28 GB
+  *each* at 14B and coexist on disk during export; 80 GB fit 7B with
+  ~1 GB to spare, so 14B needs the bump). **No persistent volume** — a
+  volume mounts over `/workspace` and buries the baked-in repo.
 - **Max runtime:** 4 h (ADR-026; now the backstop behind self-stop.
-  ADR-025 estimates 1–3 h for the full run).
+  14B estimate ~2.5–3 h: ~100 min train at roughly double the 7B's
+  29 s/step, plus a heavier merge/convert/upload tail).
 - **Secret:** `HF_TOKEN` — HF Hub token with write scope.
 - **Env:** `RUN_TAG` (names the artifact repo `rae004/qlora-<RUN_TAG>`)
   and `DEBUG_HOLD=1` (crashed pod holds 2 h for log reading).
@@ -37,12 +41,16 @@ Pushing needs a GitHub token with `write:packages`
   still can't land the script idles instead of exiting, so the worst
   case is the max-runtime cap, never a retrain loop.
 
-## Full run (M13, #64/#65)
+## Full run (Phase 3: M18; Phase 2 history: M13, #64/#65)
 
-Config is `configs/qlora_baseline.toml` as committed — 3 epochs, full
-1,186-pair dataset (inside ADR-025's 400–1,200 no-revisit band), seed
-20261126. The smoke overrides live in pod env, not the config, so the
-full run is the same template minus `MAX_PAIRS`/`MAX_EPOCHS`.
+Config is `configs/qlora_14b.toml` as committed (the image CMD default
+per ADR-032) — 3 epochs, full 1,183-pair m17-run5 dataset (inside
+ADR-025's 400–1,200 no-revisit band), seed 20261126, effective batch 32
+as per-device 2 × accum 16 (hardware fit for 14B activations; same
+optimizer-step count as 7B). The smoke overrides live in pod env, not
+the config, so the full run is the same template minus
+`MAX_PAIRS`/`MAX_EPOCHS`. A Phase 2 (7B) rerun is the same image with
+the command overridden to `--config configs/qlora_baseline.toml`.
 
 Preflight, in order:
 
@@ -56,10 +64,13 @@ Preflight, in order:
    ~2 min of the final `gguf ->` line; an idling pod bills until the
    4 h max-runtime cap, so stop it manually if you see the idle
    message.
-3. **GPU:** A100 80 GB preferred (ADR-026; ~1–3 h, $3–10). If out of
-   capacity, A40 48 GB at ~$0.59/hr is proven end-to-end with this exact
-   config — slower, but well inside the 4 h belt and cheaper.
-4. Record wall time + cost + metrics in `docs/results.md` (#65).
+3. **GPU: A100 80 GB only for the 14B run** (~2.5–3 h, ~$4–5). The A40
+   fallback is **not safe at 14B**: the merge phase holds a ~28 GB bf16
+   model in *system RAM* while the converter subprocess loads its own
+   copy, and the A40 tier's ~46 GB RAM OOM-killed exactly this phase at
+   7B sizes before the release-first fix — 14B leaves no margin. If
+   A100s are out of capacity, wait rather than fall back.
+4. Record wall time + cost + metrics in `docs/results.md`.
 
 ## Smoke test (M12, #63 — done)
 
