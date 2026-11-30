@@ -82,6 +82,12 @@ The full ADR-030 battery plus owner chat review for
   already answers grounded. Context-at-serve-time is in-context
   learning: it works today, for free, no fine-tune required.
 
+**Cost finalization (2026-11-30 CSV):** the run5 day finals at
+**$3.66** ($3.63 GPU + $0.04 storage), not the $1.72 in the M18 entry
+below — the balance posted overnight (late postings now 2-for-2;
+M13 precedent). Phase 3 rented-GPU total: $3.66. Project total
+(Phases 2–3): **$15.32**.
+
 **ADR-032 failure clause fires: the fine-tune path is exhausted at
 this data scale.** Serving default is stock-14b with callers
 supplying context. run5 (`rae004/qlora-run5`) is the Phase 3

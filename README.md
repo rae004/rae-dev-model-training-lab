@@ -143,6 +143,9 @@ it are in the architecture doc.
   Phase 2 candidate must beat (raw harness output).
 - [`docs/phase2-retrospective.md`](docs/phase2-retrospective.md) — Phase 2
   close-out: the fine-tune's two runs, the unmet gates, costs, lessons.
+- [`docs/phase3-retrospective.md`](docs/phase3-retrospective.md) — Phase 3
+  close-out: the 14B run that tied stock, why that falsifies the data,
+  costs, lessons.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — design decisions log (ADRs).
 - [`CLAUDE.md`](CLAUDE.md) — operational guide for coding agents; implementation
   is agent-assisted with human review of every diff.
