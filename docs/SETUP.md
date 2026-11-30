@@ -167,14 +167,18 @@ template/parameter layers):
 mkdir -p $HOME/models/<run-tag>
 hf download rae004/qlora-<run-tag> qlora-<run-tag>-q4_k_m.gguf \
     --local-dir $HOME/models/<run-tag>
-ollama show --modelfile qwen2.5-coder:latest > $HOME/models/<run-tag>/Modelfile
+ollama show --modelfile <stock-base> > $HOME/models/<run-tag>/Modelfile
 sed -i "s|^FROM .*|FROM $HOME/models/<run-tag>/qlora-<run-tag>-q4_k_m.gguf|" \
     $HOME/models/<run-tag>/Modelfile
 ollama create rae-agent-candidate:<run-tag> -f $HOME/models/<run-tag>/Modelfile
 ```
 
-Note the stock 7B lives locally under the tag `qwen2.5-coder:latest`
-(same manifest as `:7b`).
+`<stock-base>` is the candidate's *own* base model — `qwen2.5-coder:14b`
+for a Phase 3+ (ADR-032) candidate, `qwen2.5-coder:latest` for a 7B one
+(that tag is the same manifest as `:7b`). Cloning the wrong base pairs
+the weights with the wrong template/parameters. If the sed'd `FROM`
+path doesn't exist, `ollama create` fails with a misleading
+`invalid model name` — it parsed the dead path as a model reference.
 
 If your default editor is something other than `nano`, prepend
 `SYSTEMD_EDITOR=vi` (or your preferred editor) to the `sudo systemctl edit`
