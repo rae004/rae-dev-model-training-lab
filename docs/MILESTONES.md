@@ -249,3 +249,70 @@ unwritten).
 iteration recorded with its delta ADR — and in both cases the
 retrospective addendum + cleanup + cost totals are merged and every
 Phase 3 issue is closed with its trail.
+
+# Phase 4 Milestones
+
+The data-gathering phase, decided after the Phase 3 close-out
+(`docs/phase3-retrospective.md`). Phases 2–3 falsified every cheap
+lever: volume (run3), composition (run3), context shape (run5), and
+student size (run5). What remains is the constraint every retrospective
+pointed at — the corpus ceiling. Teacher-written data cannot teach a
+student that already matches the teacher, so Phase 4 gathers data from
+*above* the ceiling: owner-authored and reality-mined, not synthesized.
+This phase spends ~$0 on GPUs — no training run happens until the
+corpus justifies one. Same working pattern: milestones here, one GitHub
+issue per task, branch-per-milestone, every diff human-reviewed.
+
+## M21 — Phase 4 decision ADR (data strategy)
+**Goal:** The ADR (owner-approved before any build) that defines: what
+counts as above-ceiling data (owner-authored review verdicts and edits,
+real diffs and review comments from the owner's repos, hard cases from
+the two unsolved transform families); a collection target per shape;
+and the **train-again threshold** — the corpus size/composition below
+which Phase 5 training is not bought. Must explicitly cover the
+serving-plane instrumentation M22 needs (CLAUDE.md rule 7).
+**Done means:** ADR merged with owner approval; targets and threshold
+stated as numbers, not vibes.
+
+## M22 — Capture pipeline: real usage becomes dataset records
+**Goal:** Instrument the actual review workflow so every owner
+interaction accumulates training data for free: review requests, the
+model's output, and the owner's verdict/edits/corrections logged as
+dataset-ready records in the existing pair schema. This milestone
+explicitly covers changes to `rae-local-agent` / the serving plane.
+**Done means:** capture is automatic (no manual step per review);
+record format validated by tests against the finetune pipeline's
+schema; at least a handful of real records captured end-to-end as
+proof; nothing captured is committed to git (rule 2 — data stays in
+`data/`).
+
+## M23 — Mine the owner's own history
+**Goal:** The owner's repos already hold above-ceiling data: real
+commits, real PR review comments (every diff in this project is
+human-reviewed), issue trails with decisions and rationale. Extend the
+mining pipeline to extract owner-authored pairs from that history —
+review comments paired with the diffs they judged, real fixes paired
+with the code they fixed.
+**Done means:** mined corpus with a composition report, counted
+against the M21 targets; provenance recorded per pair; sampling spot-
+checked by the owner.
+
+## M24 — Grow the eval bar
+**Goal:** The eval set is saturating — stock-14b ties or tops every
+surface, so a better candidate has nowhere to show it. Expand the
+transform set (starting from the two families nothing passes:
+`decline-no-dead-code`, `anchor-backcompat-alias`) and the review set
+with harder owner-curated cases, then re-baseline stock-14b on the
+expanded battery to set the new bar.
+**Done means:** expanded eval sets with fixed seeds; stock-14b
+re-baselined with reports in `docs/evals/`; the new bar recorded in
+`docs/results.md`.
+
+## M25 — Check-in and close-out (unconditional, time-boxed)
+**Goal:** Capture accumulates on its own schedule, so this phase ends
+on a date, not a threshold: tally the corpus against the M21 targets
+and record the decision — train (Phase 5), keep gathering, or stop.
+Close-out is unconditional regardless of the tally.
+**Done means:** corpus tally vs. targets in `docs/results.md`; the
+decision recorded with its rationale; retrospective note; costs
+totaled (expected ~$0 GPU); every Phase 4 issue closed with its trail.
