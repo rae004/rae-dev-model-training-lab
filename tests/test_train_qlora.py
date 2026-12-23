@@ -111,3 +111,18 @@ def test_dry_run_prints_plan_without_heavy_imports(tmp_path: Path, capsys) -> No
     assert rc == 0
     out = capsys.readouterr().out
     assert "20 total -> 18 train / 2 eval" in out
+
+
+def test_tokenizer_copy_leaves_merged_weights_alone(tmp_path: Path) -> None:
+    # Regression: the snapshot holds base weights too, and copying them over
+    # the merged ones shipped run2/run3/run5 as the stock base model.
+    snapshot, merged = tmp_path / "snapshot", tmp_path / "merged"
+    snapshot.mkdir()
+    merged.mkdir()
+    for name in ("model.safetensors", "model.safetensors.index.json", "config.json"):
+        (snapshot / name).write_text("base")
+    (snapshot / "tokenizer.json").write_text("tok")
+    (merged / "model.safetensors").write_text("merged")
+    tq.copy_tokenizer_files(snapshot, merged)
+    assert (merged / "model.safetensors").read_text() == "merged"
+    assert sorted(f.name for f in merged.iterdir()) == ["model.safetensors", "tokenizer.json"]
