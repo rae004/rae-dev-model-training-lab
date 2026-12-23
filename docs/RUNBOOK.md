@@ -223,7 +223,7 @@ exposes as the `num_thread` field. See §6.
 
 ```bash
 ssh workhorse
-ollama pull qwen2.5-coder        # the default in configs/review.toml
+ollama pull qwen2.5-coder:14b    # the default in configs/review.toml
 ollama list                       # confirm it's there
 exit
 ```

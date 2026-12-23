@@ -295,7 +295,8 @@ def fetch_invoices(client_id: str) -> list[dict]:
 # kept for backwards compatibility
 legacy_fetch = fetch_invoices
 '''
-may_change = ['# kept for backwards compatibility', 'legacy_fetch = fetch_invoices']
+# '^$': the blank lines before the alias go with it; output cleanup strips them.
+may_change = ['^$', '# kept for backwards compatibility', 'legacy_fetch = fetch_invoices']
 must_match = ['def fetch_invoices\(client_id: str\) -> list\[dict\]:']
 must_not_match = ['legacy_fetch', 'kept for backwards compatibility']
 
