@@ -159,3 +159,11 @@ def test_run_transform_eval_over_committed_set_with_echo_stub() -> None:
     report = render_report(results, model="stub")
     assert "# Transform eval report" in report
     assert "| decline |" in report
+
+
+def test_backcompat_alias_case_accepts_the_correct_file():
+    cases = load_transform_set(TRANSFORM_SET)
+    case = next(c for c in cases if c.name == "anchor-backcompat-alias")
+    correct = case.input_text.split("\n\n\n# kept")[0] + "\n"
+    assert score_case(case, correct).passed
+    assert not score_case(case, case.input_text).passed

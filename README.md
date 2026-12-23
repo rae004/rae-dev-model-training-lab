@@ -68,7 +68,7 @@ lifecycle, the output schema, and the model-promotion flow — live in
 ## Usage
 
 ```bash
-# Review staged changes — talks to qwen2.5-coder via Ollama on workhorse
+# Review staged changes — talks to qwen2.5-coder:14b via Ollama on workhorse
 git diff --staged | uv run python -m codereview review --config configs/review.toml
 
 # Machine-readable output for tooling / the eval harness

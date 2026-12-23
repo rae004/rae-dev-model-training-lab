@@ -44,6 +44,21 @@ representative sample — the M4 "done means" contract from
 
 ## Runs
 
+### 2026-12-22 — Correction: `anchor-backcompat-alias` could not be passed
+
+The case protected the two blank lines before the alias, but output
+normalization strips trailing blank lines, so a correct answer scored
+`preserved = no`. The case now allows those lines to change.
+
+- Transform scores recorded before this date have an effective maximum of
+  21/22, and are not directly comparable with runs after it.
+- Stock-14b, stock-32b and run5 failed this case on `preserved` only
+  (stock-14b and run5 reports show the targeted change present). They have
+  **not** been re-run; past entries and reports are left as recorded.
+- `configs/review.toml` now defaults to `qwen2.5-coder:14b` (the Phase 3
+  serving verdict). To reproduce a 7B review baseline, pass
+  `--model qwen2.5-coder`.
+
 ### 2026-11-29 — M19 verdict: run5 vs stock-14b — no gate beaten; ADR-032 hypothesis falsified (closes #108)
 
 The full ADR-030 battery plus owner chat review for

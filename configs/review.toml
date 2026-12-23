@@ -10,7 +10,7 @@ threshold = "error"   # error | warning | info
 [backend]
 type        = "ollama"
 base_url    = "http://workhorse:11434"
-model       = "qwen2.5-coder"
+model       = "qwen2.5-coder:14b"
 # timeout: HTTP request timeout in seconds. Originally sized for the GTX 1050
 # where qwen2.5-coder ran mostly on CPU and PR-sized diffs could take 5–15 min.
 # Current workhorse (7900 XTX via Vulkan per ADR-027) returns a full 11-case
