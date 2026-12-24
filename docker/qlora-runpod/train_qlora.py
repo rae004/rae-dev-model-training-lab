@@ -24,6 +24,7 @@ data plumbing stay testable on CPU boxes without torch.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import gc
 import json
 import math
@@ -40,6 +41,7 @@ LLAMA_CPP = Path("/opt/llama.cpp")
 # The converter's deps conflict with the training stack (older
 # transformers/hub pins), so the image gives them their own venv.
 CONVERT_PYTHON = Path("/opt/convert-venv/bin/python")
+TOKENIZER_FILES = ["tokenizer*", "vocab.json", "merges.txt", "special_tokens_map.json"]
 
 
 def load_config(path: Path) -> dict:
@@ -227,6 +229,14 @@ def _train(config: dict, plan: dict, train_records: list[dict], eval_records: li
     return 0
 
 
+def copy_tokenizer_files(snapshot: Path, dest: Path) -> None:
+    """Copy only the tokenizer files. The HF cache snapshot also holds the
+    base weights training downloaded; copying those replaces the merged ones."""
+    for f in snapshot.iterdir():
+        if f.is_file() and any(fnmatch.fnmatch(f.name, p) for p in TOKENIZER_FILES):
+            shutil.copy(f, dest / f.name)
+
+
 def _export_gguf(plan: dict, adapter_dir: Path, out_dir: Path, quant: str) -> Path:
     """Merge LoRA into the base, convert to GGUF, quantize."""
     import torch
@@ -242,15 +252,8 @@ def _export_gguf(plan: dict, adapter_dir: Path, out_dir: Path, quant: str) -> Pa
     # re-saved by the training stack's transformers 5.x (extra_special_tokens
     # became a list), so the merged dir gets the base model's original
     # tokenizer files verbatim — LoRA never changes the tokenizer.
-    tok_snapshot = Path(
-        snapshot_download(
-            repo_id=plan["base_model"],
-            allow_patterns=["tokenizer*", "vocab.json", "merges.txt", "special_tokens_map.json"],
-        )
-    )
-    for f in tok_snapshot.iterdir():
-        if f.is_file():
-            shutil.copy(f, merged_dir / f.name)
+    tok_snapshot = snapshot_download(repo_id=plan["base_model"], allow_patterns=TOKENIZER_FILES)
+    copy_tokenizer_files(Path(tok_snapshot), merged_dir)
 
     # Drop our 15GB in-memory copy before the converter subprocess loads
     # its own — holding both OOM-killed the 46GB smoke pod.

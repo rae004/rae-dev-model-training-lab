@@ -44,6 +44,50 @@ representative sample — the M4 "done means" contract from
 
 ## Runs
 
+### 2026-12-23 — Correction and re-run: served fine-tunes were stock base weights; run5 rebuilt
+
+The GGUF export copied the base model's weights over the merged ones (fixed
+in PR #142).
+
+- **run5:** rebuilding from its adapter with the old export reproduces the
+  served GGUF exactly (sha256 `31da2fef…`). The served model was stock 14B.
+- **run2, run3:** different adapters, byte-identical GGUFs. Also base weights.
+- Earlier entries comparing these runs with stock, and conclusions drawn from
+  them (volume, composition, context, size; ADR-032/ADR-033 premises), measured
+  stock weights. They are left as recorded; treat those questions as untested.
+  Other exports were not checked.
+
+**run5-fixed vs stock 14B.** Same adapter, rebuilt with the fixed export (q4_k_m,
+sha256 `a82f0ddb…`), served as `rae-agent-candidate:run5-fixed`. One run each,
+temperature 0.0, transform and tool-smoke seed 20261126, the corrected transform
+set. Reports: `docs/evals/{candidate-run5-fixed,stock14b-20261222}-*.md`.
+
+| gate | stock-14b | run5-fixed |
+| --- | ---:| ---:|
+| transform | 21/22 | 18/22 |
+| review strict F1 / verdict acc | 0.652 / 0.909 | 0.536 / 0.818 |
+| tool-smoke | 10/10 | 10/10 |
+
+run5-fixed passes all 5 decline cases (stock 4/5) and loses one preservation
+trap and three philosophy anchors. One of its review cases errored on an invalid
+category.
+
+**Training-pair check.** 199 training examples (holdout excluded, up to 20 per
+mutation rule or chat/decline shape, 30 for transform and review), temperature 0,
+seed 42. Exact matches after transform-eval output normalization:
+
+| group | stock-14b | run5-fixed |
+| --- | ---:| ---:|
+| code edits (all mutation rules + transform) | 76/129 | 76/129 |
+| decline | 16/20 | 16/20 |
+
+Training applied: stock fenced 149 of 199 replies, run5-fixed none, and mean
+similarity to target rose for review (0.35 → 0.40) and chat (0.28 → 0.45). It did
+not raise exact reproduction of edits. Cause not tested.
+
+**Verdict:** keep serving stock. One configuration; this does not show that
+fine-tuning cannot work here.
+
 ### 2026-12-22 — Correction: `anchor-backcompat-alias` could not be passed
 
 The case protected the two blank lines before the alias, but output
