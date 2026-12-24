@@ -34,6 +34,15 @@ def test_config_matches_adr_025_as_amended() -> None:
     assert CONFIG["run"]["base_model"].startswith("Qwen/Qwen2.5-Coder-7B")
 
 
+def test_run6_changes_only_epochs_and_loss_scope() -> None:
+    run5 = tq.load_config(ROOT / "configs" / "qlora_14b.toml")
+    run6 = tq.load_config(ROOT / "configs" / "qlora_14b_run6.toml")
+    assert tq.loss_args(run5["train"]) == {"assistant_only_loss": False}
+    assert tq.loss_args(run6["train"]) == {"assistant_only_loss": True}
+    run5["train"] |= {"epochs": 10, "assistant_only_loss": True}
+    assert run6 == run5
+
+
 def test_holdout_split_is_seeded_and_sized() -> None:
     records = [{"messages": [], "i": i} for i in range(100)]
     train_a, eval_a = tq.split_holdout(records, 0.10, seed=7)

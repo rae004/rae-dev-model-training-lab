@@ -78,6 +78,12 @@ def warmup_steps(n_train: int, train_cfg: dict, epochs: int) -> int:
     return max(1, round(steps_per_epoch * epochs * train_cfg["warmup_ratio"]))
 
 
+def loss_args(train_cfg: dict) -> dict:
+    """ADR-034: score only the assistant turns. Off unless the config asks, so
+    earlier configs still train as they did."""
+    return {"assistant_only_loss": train_cfg.get("assistant_only_loss", False)}
+
+
 def resolve_run_plan(config: dict, env: dict[str, str]) -> dict:
     """Everything decided before torch loads, in one inspectable dict."""
     run_tag = env.get("RUN_TAG", "")
@@ -192,6 +198,7 @@ def _train(config: dict, plan: dict, train_records: list[dict], eval_records: li
             max_length=train["sequence_length"],
             optim=train["optimizer"],
             bf16=True,
+            **loss_args(train),
             logging_steps=5,
             eval_strategy="epoch",
             save_strategy="epoch",

@@ -72,6 +72,36 @@ Preflight, in order:
    A100s are out of capacity, wait rather than fall back.
 4. Record wall time + cost + metrics in `docs/results.md`.
 
+## run6 (ADR-034)
+
+One run, **$15 cap**, not rerun after a failure without the owner's approval.
+Same pod spec as the full run above, except:
+
+- **Image:** built from a main that contains run6's config.
+- **Command:** `python docker/qlora-runpod/train_qlora.py --config configs/qlora_14b_run6.toml`
+  (the image CMD still runs run5's config).
+- **Env:** `RUN_TAG=run6`; no `MAX_PAIRS` / `MAX_EPOCHS`.
+- **Max runtime: 9 h** (10 epochs, estimated ~6.5 h). Stop the pod by hand if
+  the billed cost nears $15.
+
+Before the pod, on command:
+
+```bash
+uv run --with trl==1.19.0 --with transformers==5.24.1 python data/scripts/check_training_template.py
+```
+
+After the run, before scoring:
+
+1. `sha256sum` the GGUF. It must not start `31da2fef` (the base-weights export).
+2. Load it on workhorse as a candidate tag, then:
+
+```bash
+uv run python data/scripts/training_pair_check.py --out <dir> <candidate-tag>
+```
+
+Learned means at least 103/129 code edits exact. The rest of the pass marks are
+in ADR-034.
+
 ## Smoke test (M12, #63 — done)
 
 A40 pod, `MAX_PAIRS=50 MAX_EPOCHS=1`: ~10 min and ~$0.10 per cycle,
