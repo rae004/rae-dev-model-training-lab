@@ -44,6 +44,37 @@ representative sample — the M4 "done means" contract from
 
 ## Runs
 
+### 2026-12-26 — run6 (ADR-034): the recipe learns; does not beat stock
+
+- **Commit:** `81a431c` (image `run-20261224-81a431c`)
+- **Config:** `configs/qlora_14b_run6.toml` (run5 plus answers-only loss, 10 epochs)
+- **Run:** A100 80 GB, 340 steps, 4.1 h train time. Billed **$9.50** (GPU $9.405,
+  storage $0.09; RunPod daily summary for 2026-12-25). Cap was $15.
+- **Loss:** train 0.236 → 0.002. Held-out 0.160 at epoch 1, best 0.156 at epoch 2,
+  0.327 at epoch 10.
+- **Artifact:** `rae004/qlora-run6`, q4_k_m sha256 `0f607968…` (not the
+  base-weights `31da2fef…`), served as `rae-agent-candidate:run6`.
+
+Three seeds each, temperature 0, corrected transform set. All three seeds gave
+the same scores for each model, so they say nothing about variance. Reports (seed
+20261126): `docs/evals/candidate-run6-*.md`.
+
+| gate | stock-14b | run6 |
+| --- | ---:| ---:|
+| code-edit training targets exact (learned: ≥103) | 76/129 | **108/129** |
+| decline training targets exact | 16/20 | 19/20 |
+| transform | 21/22 | 20/22 |
+| review strict F1 / verdict acc | 0.652 / 0.909 | 0.642 / 0.818 |
+| tool-smoke | 10/10 | 10/10 |
+
+run6 fails `anchor-abstract-types` and `trap-same-literal-elsewhere`; one review
+case errors on an invalid category.
+
+**Verdict (ADR-034 table): learned, does not beat stock.** ADR-033 stands: gather
+above-ceiling data. Keep serving stock. The gaps to stock are one case each, on
+small eval sets, and the transform bar leaves only one case to gain. Two things
+changed at once, so this does not say which one made the difference.
+
 ### 2026-12-23 — Correction and re-run: served fine-tunes were stock base weights; run5 rebuilt
 
 The GGUF export copied the base model's weights over the merged ones (fixed
